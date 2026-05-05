@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electricity Bill Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #f5a623;
+    --accent2: #ff6b35;
+    --blue: #3b82f6;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --glow: rgba(245, 166, 35, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(245,166,35,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .bolt-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 18px;
+    margin-bottom: 16px;
+    font-size: 28px;
+    box-shadow: 0 0 40px rgba(245,166,35,0.35);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(245,166,35,0.35); }
+    50% { box-shadow: 0 0 60px rgba(245,166,35,0.55); }
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+
+  /* INPUT SECTION */
+  .input-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .input-group input {
+    width: 100%;
+    background: #0d1525;
+    border: 1.5px solid var(--border);
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    padding: 16px 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--text);
+    letter-spacing: 2px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245,166,35,0.1);
+  }
+
+  .input-group input::placeholder { color: #2a3a55; }
+
+  .unit-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #000;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    padding: 0 18px;
+    height: 100%;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    border-radius: 0 12px 12px 0;
+    white-space: nowrap;
+  }
+
+  .calc-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+    color: #000;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(245,166,35,0.3);
+  }
+
+  .calc-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(245,166,35,0.45);
+  }
+
+  .calc-btn:active { transform: translateY(0); }
+
+  /* RESULT */
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    display: none;
+    animation: slideUp 0.4s cubic-bezier(0.22,1,0.36,1);
+  }
+
+  .result-card.show { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* SLAB BREAKDOWN */
+  .slabs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .slab-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #0d1525;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+    opacity: 0;
+    animation: fadeIn 0.3s forwards;
+  }
+
+  .slab-row.active { border-color: rgba(245,166,35,0.25); }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .slab-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .slab-info { flex: 1; }
+
+  .slab-range {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: block;
+  }
+
+  .slab-detail {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .slab-cost {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    color: var(--accent);
+  }
+
+  /* TOTAL */
+  .total-row {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .total-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .total-units {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .total-amount {
+    text-align: right;
+  }
+
+  .total-tk {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  .total-currency {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* RATE TABLE */
+  .rate-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .rate-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rate-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .rate-rows { display: flex; flex-direction: column; gap: 8px; }
+
+  .rate-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .rate-row .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .rate-row .range { color: var(--muted); flex: 1; }
+  .rate-row .rate { font-weight: 600; color: var(--text); }
+
+  .colors { --c1: #3b82f6; --c2: #22c55e; --c3: #f59e0b; --c4: #ef4444; }
+</style>
+</head>
+<body class="colors">
+
+<div class="wrapper">
+  <div class="header">
+    <div class="bolt-icon">⚡</div>
+    <h1>Electricity Bill</h1>
+    <p>Unit-wise Tariff Calculator</p>
+  </div>
+
+  <!-- RATE INFO -->
+  <div class="rate-card">
+    <div class="rate-title">Tariff Slabs</div>
+    <div class="rate-rows">
+      <div class="rate-row">
+        <div class="dot" style="background:var(--c1)"></div>
+        <span class="range">0 – 100 units</span>
+        <span class="rate">৳4 / unit</span>
+      </div>
+      <div class="rate-row">
+        <div class="dot" style="background:var(--c2)"></div>
+        <span class="range">101 – 200 units</span>
+        <span class="rate">৳6 / unit</span>
+      </div>
+      <div class="rate-row">
+        <div class="dot" style="background:var(--c3)"></div>
+        <span class="range">201 – 400 units</span>
+        <span class="rate">৳8 / unit</span>
+      </div>
+      <div class="rate-row">
+        <div class="dot" style="background:var(--c4)"></div>
+        <span class="range">400+ units</span>
+        <span class="rate">৳13 / unit</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="card">
+    <label class="input-label">Enter Electricity Units</label>
+    <div class="input-group">
+      <input type="number" id="unitInput" placeholder="0" min="0" />
+      <div class="unit-badge">kWh</div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">⚡ CALCULATE BILL</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-card" id="result">
+    <div class="result-header">Bill Breakdown</div>
+    <div class="slabs" id="slabList"></div>
+    <div class="total-row">
+      <div>
+        <span class="total-label">Total Bill</span>
+        <span class="total-units" id="totalUnitsText"></span>
+      </div>
+      <div class="total-amount">
+        <div class="total-currency">BDT</div>
+        <div class="total-tk" id="totalAmount">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+
+  function calculate() {
+    let unit = Number(document.getElementById('unitInput').value);
+    if (isNaN(unit) || unit < 0) {
+      alert('Please enter a valid unit number!');
+      return;
+    }
+
+    let amount = 0;
+    const slabs = [];
+    let remaining = unit;
+
+    if (remaining > 400) {
+      const u = remaining - 400;
+      const cost = u * 13;
+      slabs.push({ range: '400+ units', units: u, rate: 13, cost, colorIdx: 3 });
+      amount += cost;
+      remaining = 400;
+    }
+
+    if (remaining > 200) {
+      const u = remaining - 200;
+      const cost = u * 8;
+      slabs.push({ range: '201–400 units', units: u, rate: 8, cost, colorIdx: 2 });
+      amount += cost;
+      remaining = 200;
+    }
+
+    if (remaining > 100) {
+      const u = remaining - 100;
+      const cost = u * 6;
+      slabs.push({ range: '101–200 units', units: u, rate: 6, cost, colorIdx: 1 });
+      amount += cost;
+      remaining = 100;
+    }
+
+    if (remaining > 0) {
+      const cost = remaining * 4;
+      slabs.push({ range: '0–100 units', units: remaining, rate: 4, cost, colorIdx: 0 });
+      amount += cost;
+    }
+
+    // Reverse to show lowest slab first
+    slabs.reverse();
+
+    // Render
+    const list = document.getElementById('slabList');
+    list.innerHTML = '';
+    slabs.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = `slab-row ${s.units > 0 ? 'active' : ''}`;
+      row.style.animationDelay = `${i * 0.08}s`;
+      row.innerHTML = `
+        <div class="slab-dot" style="background:${COLORS[s.colorIdx]}"></div>
+        <div class="slab-info">
+          <span class="slab-range">${s.range} · ৳${s.rate}/unit</span>
+          <span class="slab-detail">${s.units} units used</span>
+        </div>
+        <div class="slab-cost">৳${s.cost.toLocaleString()}</div>
+      `;
+      list.appendChild(row);
+    });
+
+    document.getElementById('totalAmount').textContent = '৳' + amount.toLocaleString();
+    document.getElementById('totalUnitsText').textContent = `${unit} units consumed`;
+
+    const resultEl = document.getElementById('result');
+    resultEl.classList.remove('show');
+    void resultEl.offsetWidth;
+    resultEl.classList.add('show');
+  }
+
+  // Allow Enter key
+  document.getElementById('unitInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+</body>
+</html>
